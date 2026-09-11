@@ -4,12 +4,18 @@
 import os
 import sys
 import importlib
+from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
 
 # Resolve project paths from scripts/logikus.spec
 spec_dir = os.path.dirname(os.path.abspath(SPEC))
 project_root = os.path.abspath(os.path.join(spec_dir, '..'))
 src_path = os.path.join(project_root, 'src')
+
+
+project_dir = Path(SPECPATH).resolve().parent
+src_dir = project_dir / "src"
+
 sys.path.insert(0, src_path)
 
 # pygame-ce is imported as `pygame`; fail early if the active interpreter has no Window API.
@@ -84,4 +90,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=str(src_dir / "logikus" / "images" / "logikus.ico"),
 )
