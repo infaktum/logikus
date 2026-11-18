@@ -28,6 +28,7 @@ import sys
 
 import pygame
 
+import logikus
 from logikus.assets import load_icon, SIZE_PATCHBOARD
 from logikus.controller import Controller, STATE_QUITTING, STATE_REDRAWING
 from logikus.logic import Logic
@@ -36,14 +37,43 @@ from logikus.ui import Ui
 
 # ------------------------------------------- Main Loop -------------------------------------------------
 
+MIN_SIZE = 7
+MAX_SIZE = 19
+
+
+def changed_size(current: int, direction: int) -> int:
+    """Move the displayed grid size by two pixels within the allowed range."""
+    return max(MIN_SIZE, min(MAX_SIZE, current + 2 * direction))
+
+
+def display_board(screen: pygame.Surface, surface: pygame.Surface) -> None:
+    """Draw the logical board at the current window size."""
+    if screen.get_size() == surface.get_size():
+        screen.blit(surface, (0, 0))
+    else:
+        pygame.transform.scale(surface, screen.get_size(), screen)
+    pygame.display.flip()
+
+
+def logical_mouse_event(event: pygame.event.Event, logical_size: int, display_size: int) -> pygame.event.Event:
+    """Convert mouse coordinates from the resized window to board coordinates."""
+    attributes = event.dict.copy()
+    attributes['pos'] = tuple(value * logical_size // display_size for value in event.pos)
+    if 'rel' in attributes:
+        attributes['rel'] = tuple(round(value * logical_size / display_size) for value in event.rel)
+    return pygame.event.Event(event.type, attributes)
+
+
 def main(skin: str = "classic"):
     pygame.init()
 
-    window = pygame.Window("Spielcomputer LOGIKUS®", size=SIZE_PATCHBOARD)
+    pygame.display.set_caption("Spielcomputer LOGIKUS®")
+    logical_size = logikus.grid_size
+    display_size = logical_size
+    screen = pygame.display.set_mode(SIZE_PATCHBOARD)
     icon = load_icon()
     if icon is not None:
-        window.set_icon(icon)
-    screen = window.get_surface()
+        pygame.display.set_icon(icon)
 
     surface = pygame.Surface(SIZE_PATCHBOARD, pygame.SRCALPHA)
     logic = Logic()
@@ -51,7 +81,7 @@ def main(skin: str = "classic"):
 
     ui.draw()
 
-    screen.blit(surface, (0, 0))
+    display_board(screen, surface)
 
     controller = Controller(surface, ui, logic)
     clock = pygame.time.Clock()
@@ -62,6 +92,25 @@ def main(skin: str = "classic"):
                 pygame.quit()
                 sys.exit()
             else:
+                if event.type == pygame.KEYDOWN:
+                    typed = getattr(event, 'unicode', '')
+                    if event.key in (pygame.K_PLUS, pygame.K_KP_PLUS) or typed == '+':
+                        new_size = changed_size(display_size, 1)
+                        resize_key = True
+                    elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS) or typed == '-':
+                        new_size = changed_size(display_size, -1)
+                        resize_key = True
+                    else:
+                        new_size = display_size
+                        resize_key = False
+                    if new_size != display_size:
+                        display_size = new_size
+                        screen = pygame.display.set_mode((77 * display_size, 62 * display_size))
+                        display_board(screen, surface)
+                    if resize_key:
+                        continue
+                if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION):
+                    event = logical_mouse_event(event, logical_size, display_size)
                 state = controller.handle_event(event)
                 if state == STATE_QUITTING:
                     pygame.quit()
@@ -70,8 +119,7 @@ def main(skin: str = "classic"):
                     ui.update()
                     ui.draw()
 
-                    screen.blit(surface, (0, 0))
-                    window.flip()
+                    display_board(screen, surface)
         clock.tick(30)
 
 

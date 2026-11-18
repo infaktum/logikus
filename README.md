@@ -56,7 +56,95 @@ Start the emulator with
 python -m logikus
 ````
 
-Set the grid size in pixels with `python -m logikus --size 11` (default: `15`).
+From a fresh checkout, install the package and its dependencies with `python -m pip install -e .` first. Python 3.8 or newer and a graphical desktop are required. Set the initial grid spacing in pixels with `python -m logikus --size 11` (default: `15`); the value must be positive. Start in another skin with `python -m logikus --skin metal` (`classic`, `hulk`, `metal`, and `bw` are available).
+
+### Resize while playing
+
+Press `+` to enlarge the board or `-` to shrink it while the game is running. Each press changes the displayed grid spacing by **2 pixels** and resizes the window. The minimum live size is **7** and the maximum is **19**; pressing the key again at either limit has no effect. The number-pad `+` and `-` keys work too. Your wires, switch positions, and loaded project stay in place when the display size changes.
+
+For example, starting with `python -m logikus --size 13`, pressing `+` twice and then `-` changes the displayed size from **13 → 15 → 17 → 15**.
+
+## Step-by-step user guide
+
+### 1. Find the source, switches, and lamps
+
+![The board and its contact holes](docs/user_guide/images/UserGuide_01.jpg)
+
+`Q` at the upper left is the electrical source. `L0`–`L9` along the top are outputs. The ten sliders `S0`–`S9` along the bottom are inputs; their numbers do **not** automatically correspond to lamp numbers. You create every relationship by wiring contacts on the central patchboard. The push button `T` is another input, with contacts `Ta` and `Tb` at the left.
+
+The patchboard has ten slider columns and rows `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`, `I`, and `K`. Each row has contacts on sides `a` and `b`. In its lower `x` position, a slider connects those sides in rows `B`, `D`, `F`, `H`, and `K`. In its upper `y` position, it connects them in rows `A`, `C`, `E`, `G`, and `I`. Each slider changes five rows in its own column at once.
+
+### 2. Build your first switch-controlled circuit
+
+1. If necessary, press `Ctrl+N` and confirm to clear the existing wires and return the sliders to the lower position.
+2. Click a free hole beside `Q`, then a free hole on side `a` of row `B` in the first slider column (`S0`). This places your first wire.
+3. Click a free hole on side `b` of the same row, then a free hole beside `L1`. This places the second wire.
+4. With `S0` down (`x`), the `B` row connects side `a` to side `b`, completing the path from `Q` to `L1`. The lamp lights.
+5. Click `S0` or press `1` to move it up (`y`). Row `B` opens and the lamp goes dark. Click again to restore the connection.
+
+![Two wires connected through row B of the first slider](docs/user_guide/images/UserGuide_03.jpg)
+
+![With the first slider raised, the row B circuit is open](docs/user_guide/images/UserGuide_04.jpg)
+
+For an always-on circuit, connect `Q` directly to a lamp contact. A lamp lights whenever *any* conducting path reaches it from `Q`.
+
+### 3. Route and edit wires
+
+Click an **empty contact hole** to start a wire and another **empty contact hole** to finish it. While drawing, click empty board space to add bends. The bends snap to the grid. They only change the visible route: crossing lines do not connect electrically unless the circuit is joined at their endpoints.
+
+To move one end of an existing wire, click its occupied contact hole. That end becomes loose; click a different free contact to reattach it. Right-click while drawing to remove the latest bend. When no bends remain, right-click cancels the active wire. Canceling a detached existing wire removes it. Use the mouse wheel or press `C` while drawing to change the active wire color; color has no electrical effect.
+
+Hold `G` to show the alignment grid or `R` to show the active switch-contact overlay. The overlay disappears when you release the key.
+
+![The contact overlay makes active slider rows easier to see](docs/user_guide/images/UserGuide_05.jpg)
+
+### 4. Try the momentary button
+
+Wire `Ta` and `Tb` in series between `Q` and a lamp. Click and **hold** the button `T`, or hold `Space`, `T`, or `B` on the keyboard. The contacts conduct only while held. Releasing the mouse or key opens the path again; the button is not a toggle.
+
+You can make an **AND** condition by placing two switch connections in series, so both must conduct. Make an **OR** condition by building two alternative paths to the same lamp. Change one input at a time to see its effect.
+
+### 5. Open and save a project
+
+Move the pointer to the **upper-left edge** of the board to reveal the menu. Choose **Open** (`Ctrl+L`) and select a **project folder**, such as [`projects/03 Dice/`](projects/03%20Dice/). Loading replaces the current wiring. Choose **Save** (`Ctrl+S`) and select a dedicated folder to save your work. Saving to an existing project folder overwrites its project files. **New** (`Ctrl+N`) asks for confirmation, removes all wires, and resets the sliders. **Quit** (`Ctrl+Q`) asks for confirmation before closing.
+
+![The menu and an example project with a custom lamp insert](docs/user_guide/images/UserGuide_09.jpg)
+
+A project folder contains `wiring.lkw` (wire endpoints, colors, and optional bends), optionally `labels.txt` (semicolon-separated labels), and optionally `insert.png` (a custom image for the lamp strip). The **skin, slider positions, and button state are not saved**. Reconfigure the sliders after opening a project. You can inspect `wiring.lkw` in a text editor, but the graphical editor is the easiest way to create valid contact IDs.
+
+Click a lamp to choose a different insert image. Click the board's label area to choose a labels file. Both can be stored when you save the project. Sample projects in [`projects/`](projects/) include Dice, Soccer, Animals, and RockPaperScissors.
+
+### 6. Inspect and capture the result
+
+Hover over a lit lamp to highlight one of its conducting paths back to `Q`. Press `Z` to cycle board skins. Press `P` to save `screenshot-YYYYMMDD-HHMMSS.png` in the **working directory from which you launched Logikus**. Press `L` to print circuit information to the terminal.
+
+![A highlighted conducting path](docs/user_guide/images/LogikusHighlight.jpg)
+
+### Keyboard reference
+
+| Key | Action |
+| --- | --- |
+| `1`–`9`, then `0` | Toggle `S0`–`S8`, then `S9`, from left to right. |
+| Hold `Space`, `T`, or `B` | Hold down the momentary button. |
+| `Ctrl+N` / `Ctrl+L` / `Ctrl+S` / `Ctrl+Q` | New / Open / Save / Quit. |
+| `C` while wiring | Cycle the active wire color. |
+| Hold `G` / `R` | Display grid / active contacts. |
+| `Z` | Cycle skins. |
+| `+` / `-` (including keypad) | Enlarge / shrink the board by two grid pixels, between 7 and 19. |
+| `P` | Save a screenshot in the working directory. |
+| `L` | Print circuit information to the terminal. |
+
+The application also accepts the Meta modifier in place of Ctrl for project shortcuts.
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| A lamp stays dark | Verify a complete path from `Q`, the exact contact holes, the active slider rows, and whether `T` must be held. |
+| A wire will not finish | Click a *different, free contact hole*. Empty board space adds a bend. |
+| The menu is not visible | Move the pointer to the upper-left edge of the window. |
+| A project opens with unexpected switch positions | Slider positions are not saved; set them again. |
+| A screenshot is missing | Look in the directory where you ran `python -m logikus`. |
 
 ## The Interface
 
@@ -68,66 +156,6 @@ The interface consists of a graphical representation of the Logikus board, inclu
 - A row of Sliders (`S0`,...,`S9`) that can be moved up and down to change the state of the contacts (`S` actually
   stands for "Schieber", German for "slider")
 - A push button `T` that can be used as an additional input (stands for "Taster", German for "button")
-
-## What can I do?
-
-You can move the sliders up and down to change their state, press the button to toggle it, and connect wires between the
-contact points. The lamps will light up based on the connections you make, allowing you to experiment with different
-configurations and learn about logical circuits. You can also load predefined configurations from `.lkw` files or save
-your own configurations for later use.
-
-### Wiring
-
-**Add a wire**  by clicking on an empty contact point and moving the mouse to another contact point. Click oon the
-contact point to finish the connection.
-
-**Remove a wire** by clicking on one of the contact points of an existing wire. This end of the wire becomes loose and
-can be moved to another contact point. If you push the right mouse button, the wire is removed completely.
-
-When in *wiring mode*, i.e. when you have clicked on a contact point to start a new wire or to move an existing wire,
-the wire will follow the mouse cursor until you click on another contact point to finish the connection. You may however
-click on intermediate points to create a multi-segment wire. This allows you to make the wirong a bit cleaner instead of
-having criss-coss wires all over the place. The wire segments will automatically snap to the grid of contact points,
-ensuring a neat and organized layout.
-
-You may also edit the `wiring.lkw` file directly to create or modify wire connections. The file format is simple and
-human-readable, allowing you to define connections between contact points in a straightforward way.
-
-### Sliders
-
-The ten sliders at the bottom can be toggled by clicking on them with the mouse. They can also be toggled by pressing
-the corresponding number keys on the keyboard (0-9) However, due to the fact that the number keys on a keyboards are
-labeled from 1 over 9 to 0, but the sliders numbers start with `S0` as the left-most sliders, I decided to map the
-slider on the left `S0` to the `1` key on the left of the keyboard, and the right-most slider `S9` to the `0` key on the
-right of the keyboard. I find it easier to find the correct key for a slider this way.
-
-### The Button
-
-The button `T` on the bottom left can be pushed by clicking on it with the mouse or using the `Space` key on the
-keyboard. Sometimes you want the "electricity" to flow only when the button is pressed.
-
-## Special Features
-
-This emulation includes some features that were not present in the original Logikus, such as the ability to save and
-load wire configurations, different skins for the board, and a hidden menu for accessing additional settings.
-
-- If a lamp is lit, you may make the connections to it visible by hovering the mouse cursor over the lamp - the
-  connecting wires turn to a bright color. This allows you to see how the *electricity flow* from the start contact `Q`
-  to the lamp, which can be helpful for understanding the logic of your configuration. Note: Only one of the connections
-  to the lamp is highlighted, even if there are multiple paths to the lamp.
--
-
-![LogikusHighlight.jpg](docs/user_guide/images/LogikusHighlight.jpg)
-
-- Some keys on the keyboard trigger special actions in the emulator:
-
-    - `G` — toggles grid visibility
-    - `L` — dumps the current wiring configuration to the console in a human-readable format
-    - `P` — creates a screenshot (*photo*) in the working directory
-
-## The Load / Save menu, and Projects
-
-tbd.
 
 ## The source code
 
@@ -148,7 +176,7 @@ All source code files are located in the `logikus` package. The main files are:
 
 #### Projects
 
-Som example projects with predefined wirings are located in the `projects` directory. Each project consists of a `.lkw`
+Some example projects with predefined wirings are located in the `projects` directory. Each project consists of a `.lkw`
 file that defines the wire connections for that project. You can load these projects from the hidden menu in the
 emulator to see different configurations and learn how they work.
 
@@ -196,10 +224,6 @@ I wanted to stay as close as possible to the original design, while also making 
 features that I thought would enhance the user experience. The graphics (board, switches and so on) are all generated
 programmatically, which allows for easy customization and the ability to create different skins for the board.
 
-## Todos
+## Todo
 
-- Write a small tutorial for using the emulator and understanding the logic of the Logikus.
 - Implement history undo/redo for wire editing.
-
-
-
