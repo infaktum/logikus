@@ -26,6 +26,7 @@ SOFTWARE.
 
 from __future__ import annotations
 
+from collections import deque
 from typing import Tuple, List, Dict
 
 # -------------------------------------- Constants --------------------------------------
@@ -256,33 +257,49 @@ class Patchboard:
 
     def find_path(self, contact1: str, contact2: str, path: List[str] = None) -> Tuple[bool, List[str]]:
         """
-        Search for a connection path between two contacts using depth-first search.
+        Find the shortest connection path without revisiting contacts.
 
         Args:
             contact1 (str): Starting contact name.
             contact2 (str): Target contact name.
-            path (List[str], optional): Current search path. Defaults to None.
+            path (List[str], optional): Existing path prefix whose contacts must not be revisited.
 
         Returns:
             Tuple[bool, List[str]]: (found, path) where found is True if a path exists,
                                    and path contains the contact sequence.
         """
-        if path is None:
-            path = [contact1]
-        else:
-            path.append(contact1)
+        prefix = list(path) if path is not None else []
+        if contact1 in prefix:
+            return False, []
 
-        if contact1 == contact2:
-            return True, path
+        previous = {contact1: None}
+        queue = deque([contact1])
+        adjacency = {}
+        for start, end in self.connections:
+            adjacency.setdefault(start, []).append(end)
 
-        for v in self.connections:
-            if v[0] == contact1 and v[1] not in path:
-                found, new_path = self.find_path(v[1], contact2, path.copy())
-                if found:
-                    return True, new_path
-
-        path.pop()
+        while queue:
+            contact = queue.popleft()
+            if contact == contact2:
+                result = []
+                while contact is not None:
+                    result.append(contact)
+                    contact = previous[contact]
+                return True, prefix + result[::-1]
+            for neighbor in adjacency.get(contact, []):
+                if neighbor not in previous and neighbor not in prefix:
+                    previous[neighbor] = contact
+                    queue.append(neighbor)
         return False, []
+
+    def find_paths(self, contact: str, targets: List[str]) -> Dict[str, List[str]]:
+        """Return the shortest reachable path for each requested target."""
+        paths = {}
+        for target in targets:
+            found, path = self.find_path(contact, target)
+            if found:
+                paths[target] = path
+        return paths
 
     def __str__(self) -> str:
         """
