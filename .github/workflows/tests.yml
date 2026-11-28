@@ -41,34 +41,10 @@ jobs:
           path: reports/*.xml
           if-no-files-found: warn
 
-      - name: Check for JUnit report
-        id: check_reports
-        run: |
-          if [ -f reports/junit-${{ matrix.python-version }}.xml ]; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-          else
-            echo "exists=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Publish JUnit report to GitHub Checks
-        if: steps.check_reports.outputs.exists == 'true'
-        # Use enricomi's publisher which accepts junit XML and annotates the check
-        uses: enricomi/publish-unit-test-result-action@v1
-        continue-on-error: true
+      - name: Upload coverage to Codecov
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: codecov/codecov-action@v5
         with:
-          files: reports/junit-${{ matrix.python-version }}.xml
-
-      - name: Upload coverage to Codecov (with token)
-        if: ${{ env.CODECOV_TOKEN != '' }}
-        uses: codecov/codecov-action@v4
-        with:
-          token: ${{ env.CODECOV_TOKEN }}
-          files: reports/coverage-${{ matrix.python-version }}.xml
-          fail_ci_if_error: true
-
-      - name: Upload coverage to Codecov (no token)
-        if: ${{ env.CODECOV_TOKEN == '' }}
-        uses: codecov/codecov-action@v4
-        with:
-          files: reports/coverage-${{ matrix.python-version }}.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: reports/coverage.xml
           fail_ci_if_error: true
