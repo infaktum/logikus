@@ -3,8 +3,8 @@
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![pygame 2](https://img.shields.io/badge/pygame-2-brightgreen)](https://www.pygame.org/news)
 [![Lizenz: MIT](https://img.shields.io/github/license/infaktum/logikus)](LICENSE)
-[![Tests](https://github.com/infaktum/zedquest/actions/workflows/tests.yml/badge.svg)](https://github.com/infaktum/logikus/actions/workflows/tests.yml)
-[![codecov](https://codecov.io/gh/infaktum/pullbox/branch/main/graph/badge.svg)](https://codecov.io/gh/infaktum/logikus)
+[![Tests](https://github.com/infaktum/logikus/actions/workflows/tests.yml/badge.svg)](https://github.com/infaktum/logikus/actions/workflows/tests.yml)
+[![codecov](https://codecov.io/gh/infaktum/logikus/branch/main/graph/badge.svg)](https://codecov.io/gh/infaktum/logikus)
 
 ![Logikus_Box.jpg](docs/images/banner.jpg)
 
