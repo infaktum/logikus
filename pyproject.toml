@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logikus"
+version = "0.1.0"
+description = "An emulator of the Kosmos Logikus toy computer"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Heiko Sippel" }]
+dependencies = ["pygame-ce>=2.5.7"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: X11 Applications",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Games/Entertainment :: Simulation",
+]
+
+[project.urls]
+Homepage = "https://github.com/infaktum/logikus"
+Repository = "https://github.com/infaktum/logikus"
+Issues = "https://github.com/infaktum/logikus/issues"
+
+[project.scripts]
+logikus = "logikus:main"
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-cov"]
+docs = ["sphinx>=9.0", "myst-parser>=4.0", "sphinx-rtd-theme>=3.0.2"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["logikus*"]
+
+[tool.setuptools.package-data]
+logikus = ["fonts/*.ttf", "images/*.png", "images/*.ico"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
